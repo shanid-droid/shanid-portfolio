@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
-import type { WorkspaceSection } from "@/components/IsomerTerminal";
-
+import type { WorkspaceSection } from "@/components/edex/IsomerTerminal";
 interface NavbarProps {
   name: string;
   location: string;
@@ -108,11 +107,10 @@ export function Navbar({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectSection(item.id)}
-                  className={`px-2.5 py-1 text-[11px] uppercase tracking-wider border transition-colors cursor-pointer shrink-0 ${
-                    active
-                      ? "bg-[#10B981]/15 border-[#10B981]/50 text-[#34D399] font-semibold"
-                      : "bg-transparent border-transparent text-white/50 hover:text-white hover:bg-white/5"
-                  }`}
+                  className={`px-2.5 py-1 text-[11px] uppercase tracking-wider border transition-colors cursor-pointer shrink-0 ${active
+                    ? "bg-[#10B981]/15 border-[#10B981]/50 text-[#34D399] font-semibold"
+                    : "bg-transparent border-transparent text-white/50 hover:text-white hover:bg-white/5"
+                    }`}
                 >
                   {item.label}
                 </button>
