@@ -1,182 +1,124 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import type { SiteSettings } from "@/lib/types";
+import type { WorkspaceSection } from "@/components/IsomerTerminal";
 
 interface NavbarProps {
-  name?: string;
-  location?: string;
-  statusBadge?: string;
+  name: string;
+  location: string;
+  statusBadge: string;
+  sectionsVisibility?: SiteSettings["sections_visibility"];
+  activeSection?: WorkspaceSection;
+  onSelectSection?: (section: WorkspaceSection) => void;
+  onReplayBoot?: () => void;
 }
 
 export function Navbar({
-  name = "M. SHANID",
-  location = "11.25°N, 75.78°E [IN]",
-  statusBadge = "UHD: ACCELERATED",
-}: NavbarProps = {}) {
-  const [time, setTime] = useState<string>("");
-  const [mounted, setMounted] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  name,
+  location,
+  statusBadge,
+  sectionsVisibility,
+  activeSection = "overview",
+  onSelectSection,
+  onReplayBoot,
+}: NavbarProps) {
+  const vis = sectionsVisibility ?? {
+    projects: true,
+    about: true,
+    skills: true,
+    education: true,
+    certificates: true,
+    participation: true,
+    experiments: true,
+    interests: true,
+    spotify: true,
+    contact: true,
+  };
 
-  useEffect(() => {
-    setMounted(true);
-    const updateTime = () => {
-      const now = new Date();
-      setTime(
-        now.toLocaleTimeString("en-US", {
-          hour12: false,
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          timeZone: "Asia/Kolkata",
-        })
-      );
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
+  const navItems: { id: WorkspaceSection; label: string; visible: boolean }[] = [
+    { id: "overview", label: "overview", visible: true },
+    { id: "projects", label: "projects", visible: vis.projects },
+    { id: "about", label: "about", visible: vis.about },
+    { id: "skills", label: "skills", visible: vis.skills },
+    { id: "education", label: "education", visible: vis.education || vis.certificates },
+    { id: "participations", label: "events", visible: vis.participation },
+    { id: "experiments", label: "labs", visible: vis.experiments },
+    { id: "interests", label: "logs", visible: vis.interests },
+    { id: "music", label: "audio", visible: vis.spotify },
+    { id: "contact", label: "contact", visible: vis.contact },
+  ];
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 font-mono text-xs ${
-        scrolled
-          ? "bg-[#030303]/90 backdrop-blur-md border-b border-white/10 py-3 shadow-[0_4px_24px_rgba(0,0,0,0.8)]"
-          : "bg-transparent py-5"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Brand signature */}
-        <a
-          href="#"
-          className="group flex items-center gap-2 tracking-widest text-[#F2F2F2] hover:text-[#FFE500] transition-colors"
-        >
-          <span className="inline-block w-2.5 h-2.5 bg-[#FFE500] animate-pulse" />
-          <span className="font-bold uppercase tracking-wider text-sm sm:text-base">
-            {name}
+    <header className="relative z-20 border-b border-white/10 bg-[#070908]/95 backdrop-blur-md font-mono text-xs">
+      {/* Top IDE Status Bar */}
+      <div className="h-11 px-4 flex items-center justify-between border-b border-white/5">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => onSelectSection?.("overview")}
+            className="inline-flex items-center gap-2 text-[#10B981] font-bold tracking-widest hover:text-[#34D399] transition-colors cursor-pointer shrink-0"
+          >
+            <span className="w-2 h-2 bg-[#10B981] rounded-full animate-pulse" />
+            ISOMER.OS
+          </button>
+          <span className="hidden sm:inline text-white/20">|</span>
+          <span className="hidden sm:inline text-white/75 truncate">
+            {name} <span className="text-white/35">/ Shanid Kurikkal</span>
           </span>
-          <span className="text-white/40 text-[10px] hidden sm:inline-block">
-            // [CORE_v1.0]
-          </span>
-        </a>
-
-        {/* Center telemetry: Coordinates & Time (Desktop) */}
-        <div className="hidden md:flex items-center gap-6 text-white/50 text-[11px]">
-          <div className="flex items-center gap-2">
-            <span className="text-white/30">LOC:</span>
-            <span className="text-[#F2F2F2]">{location}</span>
-          </div>
-          <div className="h-3 w-[1px] bg-white/20" />
-          <div className="flex items-center gap-2">
-            <span className="text-white/30">TIME:</span>
-            <span className="text-[#FFE500] font-medium">{mounted ? time : "--:--:--"} IST</span>
-          </div>
-          <div className="h-3 w-[1px] bg-white/20" />
-          <div className="flex items-center gap-1.5 text-white/60">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span>{statusBadge}</span>
-          </div>
         </div>
 
-        {/* Navigation Links (Desktop) */}
-        <nav className="hidden lg:flex items-center gap-7 tracking-wider">
-          {[
-            { label: "PROJECTS", href: "#projects" },
-            { label: "ABOUT", href: "#about" },
-            { label: "SKILLS", href: "#skills" },
-            { label: "EXP", href: "#experiments" },
-            { label: "CONTACT", href: "#contact" },
-          ].map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="relative text-white/70 hover:text-[#FFE500] transition-colors py-1 group"
-            >
-              <span className="text-white/30 group-hover:text-[#FFE500] mr-1 text-[10px]">
-                /
-              </span>
-              {item.label}
-              <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-[#FFE500] transition-all duration-200 group-hover:w-full" />
-            </a>
-          ))}
-          <a
-            href="#contact"
-            className="px-3 py-1.5 border border-[#FFE500]/60 bg-[#FFE500]/10 text-[#FFE500] hover:bg-[#FFE500] hover:text-[#030303] transition-all duration-200 uppercase font-semibold text-[11px] tracking-widest shadow-[0_0_12px_rgba(255,229,0,0.15)]"
-          >
-            INIT CONTACT
-          </a>
-        </nav>
-
-        {/* Mobile menu trigger */}
-        <div className="flex items-center gap-3 lg:hidden">
-          <span className="text-[#FFE500] text-[10px] sm:hidden font-mono">
-            {mounted ? time : ""}
+        <div className="flex items-center gap-3 text-[11px] text-white/50 shrink-0">
+          <span className="hidden md:inline">{location}</span>
+          <span className="px-2 py-0.5 border border-[#10B981]/30 bg-[#10B981]/10 text-[#34D399]">
+            {statusBadge}
           </span>
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
-            className="p-2 text-[#F2F2F2] border border-white/20 hover:border-[#FFE500] hover:text-[#FFE500] transition-colors bg-black/40 backdrop-blur-sm"
+          {onReplayBoot && (
+            <button
+              type="button"
+              onClick={onReplayBoot}
+              className="text-white/45 hover:text-[#10B981] transition-colors cursor-pointer"
+              title="Replay initialization screen"
+            >
+              [BOOT]
+            </button>
+          )}
+          <Link
+            href="/admin"
+            className="text-white/35 hover:text-[#10B981] transition-colors"
+            title="Admin CMS"
           >
-            <div className="w-5 h-4 flex flex-col justify-between">
-              <span
-                className={`h-0.5 bg-current transition-transform duration-200 ${
-                  mobileMenuOpen ? "rotate-45 translate-y-1.5" : ""
-                }`}
-              />
-              <span
-                className={`h-0.5 bg-current transition-opacity duration-200 ${
-                  mobileMenuOpen ? "opacity-0" : ""
-                }`}
-              />
-              <span
-                className={`h-0.5 bg-current transition-transform duration-200 ${
-                  mobileMenuOpen ? "-rotate-45 -translate-y-2" : ""
-                }`}
-              />
-            </div>
-          </button>
+            [CMS]
+          </Link>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#030303]/98 border-b border-[#FFE500]/30 px-6 py-6 backdrop-blur-xl animate-in slide-in-from-top-4 duration-200">
-          <div className="flex flex-col gap-4 text-sm tracking-widest">
-            {[
-              { label: "PROJECTS", href: "#projects" },
-              { label: "ABOUT", href: "#about" },
-              { label: "SKILLS", href: "#skills" },
-              { label: "EXPERIMENTS", href: "#experiments" },
-              { label: "CONTACT", href: "#contact" },
-            ].map((item, idx) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between py-2 border-b border-white/5 text-white/80 hover:text-[#FFE500] transition-colors"
-              >
-                <span>
-                  <span className="text-[#FFE500] mr-2">0{idx + 1} //</span>
+      {/* IDE Module Tabs */}
+      {onSelectSection && (
+        <nav
+          aria-label="ISOMER.OS Workspace Modules"
+          className="px-3 py-1.5 flex items-center gap-1 overflow-x-auto bg-[#050505]/80"
+        >
+          {navItems
+            .filter((item) => item.visible)
+            .map((item) => {
+              const active = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectSection(item.id)}
+                  className={`px-2.5 py-1 text-[11px] uppercase tracking-wider border transition-colors cursor-pointer shrink-0 ${
+                    active
+                      ? "bg-[#10B981]/15 border-[#10B981]/50 text-[#34D399] font-semibold"
+                      : "bg-transparent border-transparent text-white/50 hover:text-white hover:bg-white/5"
+                  }`}
+                >
                   {item.label}
-                </span>
-                <span className="text-white/30 text-xs">→</span>
-              </a>
-            ))}
-            <div className="pt-2 flex justify-between items-center text-xs text-white/40">
-              <span>LOC: IN [IST]</span>
-              <span className="text-[#FFE500]">{time}</span>
-            </div>
-          </div>
-        </div>
+                </button>
+              );
+            })}
+        </nav>
       )}
     </header>
   );

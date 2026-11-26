@@ -1,106 +1,244 @@
 @import "tailwindcss";
 
 :root {
-  --background: #030303;
-  --foreground: #F2F2F2;
-  --yellow: #FFE500;
-  --yellow-glow: rgba(255, 229, 0, 0.35);
-  --yellow-dim: rgba(255, 229, 0, 0.12);
-  --surface: #0a0a0a;
-  --surface-border: rgba(242, 242, 242, 0.08);
+  /* ISOMER.OS Monochrome Precision Palette */
+  --edex-bg:           #050505;
+  --edex-bg-panel:     #0b0b0b;
+  --edex-bg-raised:    #111111;
+  --edex-cyan:         #ffffff;
+  --edex-cyan-dim:     #858585;
+  --edex-cyan-glow:    rgba(255, 255, 255, 0.06);
+  --edex-cyan-border:  #292929;
+  --edex-border-active:#777777;
+  --edex-teal:         #d0d0d0;
+  --edex-blue:         #858585;
+  --edex-blue-dim:     rgba(255, 255, 255, 0.08);
+  --edex-fg:           #f5f5f5;
+  --edex-fg-dim:       #858585;
+  --edex-fg-muted:     #5c5c5c;
+  --edex-orange:       #a3a3a3;
+  --edex-red:          #b5b5b5;
+  --edex-green:        #d0d0d0;
+  --edex-corner-size:  10px;
+
   --mouse-x: 50vw;
   --mouse-y: 50vh;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-yellow: var(--yellow);
-  --color-yellow-glow: var(--yellow-glow);
-  --color-yellow-dim: var(--yellow-dim);
-  --color-surface: var(--surface);
-  --color-surface-border: var(--surface-border);
+  --color-edex-bg:          var(--edex-bg);
+  --color-edex-bg-panel:    var(--edex-bg-panel);
+  --color-edex-bg-raised:   var(--edex-bg-raised);
+  --color-edex-cyan:        var(--edex-cyan);
+  --color-edex-teal:        var(--edex-teal);
+  --color-edex-fg:          var(--edex-fg);
+  --color-edex-fg-dim:      var(--edex-fg-dim);
+  --color-edex-fg-muted:    var(--edex-fg-muted);
+  --color-edex-orange:      var(--edex-orange);
+  --color-edex-red:         var(--edex-red);
+  --color-edex-green:       var(--edex-green);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 html {
   color-scheme: dark;
-  scroll-behavior: smooth;
-  background-color: #030303;
+  background-color: var(--edex-bg);
+  overflow: hidden;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  overflow-x: hidden;
-  selection-background-color: #FFE500;
-  selection-color: #030303;
+  background-color: var(--edex-bg);
+  color: var(--edex-fg);
+  font-family: var(--font-mono), "Share Tech Mono", "Courier New", monospace;
+  overflow: hidden;
+  height: 100dvh;
+  width: 100vw;
+  user-select: none;
 }
+
+/* Allow text selection only inside terminal output */
+.terminal-output { user-select: text; }
 
 ::selection {
-  background: #FFE500;
-  color: #030303;
+  background: var(--edex-cyan);
+  color: var(--edex-bg);
 }
 
-/* Custom minimal scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #030303;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #222222;
-  border-radius: 0px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #FFE500;
-}
-
-/* Scanlines overlay */
-.scanlines {
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%, 
-    rgba(0, 0, 0, 0.25) 50%
-  ), linear-gradient(
-    90deg,
-    rgba(255, 0, 0, 0.01),
-    rgba(0, 255, 0, 0.005),
-    rgba(0, 0, 255, 0.01)
+/* ───────────────────────────────
+   EDEX PANEL CORNERS
+   Creates the characteristic cut-corner look
+─────────────────────────────── */
+.edex-panel {
+  position: relative;
+  background: var(--edex-bg-panel);
+  border: 1px solid var(--edex-cyan-border);
+  clip-path: polygon(
+    var(--edex-corner-size) 0%,
+    100% 0%,
+    100% calc(100% - var(--edex-corner-size)),
+    calc(100% - var(--edex-corner-size)) 100%,
+    0% 100%,
+    0% var(--edex-corner-size)
   );
-  background-size: 100% 3px, 6px 100%;
 }
 
-/* Grid overlay */
-.tech-grid {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-}
-
-/* Electric glow effects */
-.text-glow-yellow {
-  text-shadow: 0 0 12px rgba(255, 229, 0, 0.6), 0 0 24px rgba(255, 229, 0, 0.2);
-}
-
-.box-glow-yellow {
-  box-shadow: 0 0 20px rgba(255, 229, 0, 0.25), inset 0 0 10px rgba(255, 229, 0, 0.1);
-}
-
-/* Cursor lighting backdrop */
-.cursor-ambient-light {
-  background: radial-gradient(
-    650px circle at var(--mouse-x) var(--mouse-y),
-    rgba(255, 229, 0, 0.06),
-    transparent 70%
+.edex-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.025) 0%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.01) 100%
   );
   pointer-events: none;
+  z-index: 0;
+}
+
+.edex-panel-sm {
+  --edex-corner-size: 6px;
+}
+
+/* ───────────────────────────────
+   PRECISION GRID BACKGROUND
+─────────────────────────────── */
+.tron-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ───────────────────────────────
+   SCANLINES
+─────────────────────────────── */
+.scanlines::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.18) 2px,
+    rgba(0, 0, 0, 0.18) 4px
+  );
+  pointer-events: none;
+  z-index: 999;
+  animation: scanMove 8s linear infinite;
+}
+
+@keyframes scanMove {
+  0%   { background-position: 0 0; }
+  100% { background-position: 0 -100px; }
+}
+
+/* ───────────────────────────────
+   MONOCHROME EMPHASIS UTILITIES
+─────────────────────────────── */
+.glow-cyan {
+  color: #ffffff;
+}
+.glow-cyan-box {
+  box-shadow: 0 0 0 1px var(--edex-border-active);
+}
+.glow-green { color: var(--edex-green); }
+.glow-orange { color: var(--edex-orange); }
+
+/* ───────────────────────────────
+   SCROLLBAR
+─────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--edex-bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--edex-cyan-border);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--edex-cyan); }
+
+/* ───────────────────────────────
+   TERMINAL CURSOR BLINK
+─────────────────────────────── */
+@keyframes cursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.terminal-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1em;
+  background: var(--edex-cyan);
+  vertical-align: text-bottom;
+  animation: cursorBlink 1s step-end infinite;
+}
+
+/* ───────────────────────────────
+   DATA LINE ANIMATION
+─────────────────────────────── */
+@keyframes dataFlow {
+  from { stroke-dashoffset: 1000; }
+  to   { stroke-dashoffset: 0; }
+}
+.data-line {
+  stroke-dasharray: 1000;
+  animation: dataFlow 3s linear infinite;
+}
+
+/* ───────────────────────────────
+   GRAPH BAR ANIMATION
+─────────────────────────────── */
+@keyframes barGrow {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+.bar-grow { animation: barGrow 0.4s ease-out forwards; transform-origin: bottom; }
+
+/* ───────────────────────────────
+   HORIZONTAL SCAN LINE (sweep)
+─────────────────────────────── */
+@keyframes horizScan {
+  0%   { top: -4px; opacity: 0.7; }
+  100% { top: 100%; opacity: 0; }
+}
+.horiz-scan {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--edex-cyan), transparent);
+  box-shadow: 0 0 10px var(--edex-cyan);
+  animation: horizScan 2.5s linear infinite;
+  pointer-events: none;
+}
+
+/* ───────────────────────────────
+   REDUCED MOTION
+─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ─────────────────────────────────────
+   SCROLLBAR HIDE UTILITY
+───────────────────────────────────── */
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+/* horiz-scan-line alias used in footer */
+.horiz-scan-line {
+  display: inline-block;
+  width: 2px;
+  height: 10px;
+  background: var(--edex-cyan);
+  opacity: 0.7;
+  animation: cursorBlink 1s step-end infinite;
 }
 

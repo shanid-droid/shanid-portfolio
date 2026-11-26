@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
 
 export function CursorSpotlight() {
-  const [mounted, setMounted] = useState(false);
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  const isTouchDevice = isClient
+    ? window.matchMedia("(pointer: coarse)").matches
+    : true;
 
   useEffect(() => {
-    setMounted(true);
-    // Check if touch device
-    if (window.matchMedia("(pointer: coarse)").matches) {
-      setIsTouchDevice(true);
-      return;
-    }
+    if (!isClient || isTouchDevice) return;
 
     let rafId: number;
     let targetX = window.innerWidth / 2;
@@ -26,7 +30,6 @@ export function CursorSpotlight() {
     };
 
     const updatePosition = () => {
-      // Lightweight lerp for butter-smooth movement on Intel UHD
       currentX += (targetX - currentX) * 0.12;
       currentY += (targetY - currentY) * 0.12;
 
@@ -43,9 +46,9 @@ export function CursorSpotlight() {
       window.removeEventListener("mousemove", handleMouseMove);
       cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [isClient, isTouchDevice]);
 
-  if (!mounted || isTouchDevice) return null;
+  if (!isClient || isTouchDevice) return null;
 
   return (
     <div
