@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
-import type { WorkspaceSection } from "@/components/edex/IsomerTerminal";
+import type { WorkspaceSection } from "@/components/edex/EdexTerminal";
 interface NavbarProps {
   name: string;
   location: string;
